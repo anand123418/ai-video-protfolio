@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" role="img" aria-label="Neon Rain artwork">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090713"/><stop offset=".55" stop-color="#24103e"/><stop offset="1" stop-color="#071a27"/></linearGradient>
+    <linearGradient id="road" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#cc5cff"/><stop offset="1" stop-color="#1c0e29"/></linearGradient>
+  </defs>
+  <rect width="1400" height="800" fill="url(#bg)"/>
+  <g fill="#090711"><rect x="0" y="260" width="180" height="390"/><rect x="210" y="190" width="210" height="460"/><rect x="980" y="220" width="420" height="430"/></g>
+  <path d="M610 390 L790 390 L1180 800 L220 800 Z" fill="url(#road)" opacity=".62"/>
+  <g stroke="#57e8ef" stroke-width="3" opacity=".7"><path d="M700 390L260 800"/><path d="M700 390L1140 800"/></g>
+  <circle cx="700" cy="560" r="75" fill="#15101f" stroke="#a971ff" stroke-width="10"/>
+  <circle cx="700" cy="560" r="38" fill="#62eee9" opacity=".7"/>
+  <g stroke="#61edf1" stroke-width="5" opacity=".32">
+    <path d="M100 0l-70 280"/><path d="M300 0l-80 320"/><path d="M500 0l-70 260"/><path d="M900 0l-80 300"/><path d="M1120 0l-60 280"/><path d="M1320 0l-90 340"/>
+  </g>
+  <text x="70" y="740" fill="#f7f2ff" font-family="Arial,sans-serif" font-size="72" font-weight="700">NEON RAIN</text>
+</svg>

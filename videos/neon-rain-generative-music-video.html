@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Rain — generative music video</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #080713;
+      color: #f3efff;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #21133a 0, transparent 55%),
+        #080713;
+    }
+    main { width: min(1120px, 100%); }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin: 0 0 16px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: #73f5ee;
+      font: 600 11px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 42px); letter-spacing: -.04em; }
+    .subtitle { margin: 7px 0 0; color: #aca5c4; font-size: 14px; }
+    .stage {
+      overflow: hidden;
+      border: 1px solid #55436c;
+      border-radius: 12px;
+      background: #0c0a18;
+      box-shadow: 0 20px 90px #0009, 0 0 34px #8c38ff18;
+    }
+    canvas { width: 100%; aspect-ratio: 16 / 9; display: block; }
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid #8e66c2;
+      border-radius: 7px;
+      padding: 11px 16px;
+      background: linear-gradient(135deg, #7d31ca, #4e38aa);
+      color: white;
+      font: 650 13px/1 ui-sans-serif, system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button.secondary { background: #151122; border-color: #49405f; color: #d7d1e8; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .time { min-width: 90px; color: #c9c1db; font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .progress {
+      height: 4px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #211b32;
+    }
+    .progress span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #a54bff, #4effec); }
+    .note { margin: 12px 0 0; color: #88819e; font-size: 12px; line-height: 1.5; }
+    @media (max-width: 600px) {
+      body { padding: 18px 12px; }
+      header { align-items: start; flex-direction: column; gap: 8px; }
+      .controls { gap: 9px; }
+      button { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">A generative music video · 1.25× speed · about 42 seconds</p>
+        <h1>Neon Rain</h1>
+        <p class="subtitle">One rider. An empty city. The first light of morning.</p>
+      </div>
+    </header>
+    <section class="stage" aria-label="Animated neon city video">
+      <canvas id="scene" width="1280" height="720"></canvas>
+    </section>
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    <div class="controls">
+      <button id="render">Render &amp; download WebM</button>
+      <button id="preview" class="secondary">Preview</button>
+      <span class="time" id="time">00:00 / 00:42</span>
+    </div>
+    <p class="note">The soundtrack is synthesized in your browser. Rendering captures the animation and music together; keep this tab open until the download begins.</p>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector("#scene");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const SPEED = 1.25, SCENE_DURATION = 52, DURATION = SCENE_DURATION / SPEED;
+      const DISPLAY_DURATION = Math.ceil(DURATION);
+      const progress = document.querySelector("#progress");
+      const timeLabel = document.querySelector("#time");
+      const renderButton = document.querySelector("#render");
+      const previewButton = document.querySelector("#preview");
+      const rand = (seed) => {
+        let n = seed >>> 0;
+        return () => {
+          n = (n * 1664525 + 1013904223) >>> 0;
+          return n / 4294967296;
+        };
+      };
+      const random = rand(7184);
+      const buildings = Array.from({ length: 42 }, (_, i) => ({
+        x: i * 36 + random() * 24,
+        w: 24 + random() * 36,
+        h: 90 + random() * 230,
+        seed: random()
+      }));
+      const rain = Array.from({ length: 180 }, () => ({
+        x: random() * W, y: random() * H, len: 10 + random() * 25, speed: 500 + random() * 700
+      }));
+      const stars = Array.from({ length: 80 }, () => ({
+        x: random() * W, y: random() * 280, r: .5 + random() * 1.2
+      }));
+
+      function line(x1, y1, x2, y2, color, width = 2, blur = 0) {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.shadowColor = color; ctx.shadowBlur = blur;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCity(t, dawn) {
+        const sky = ctx.createLinearGradient(0, 0, 0, H * .78);
+        sky.addColorStop(0, dawn ? "#31294f" : "#090b20");
+        sky.addColorStop(.58, dawn ? "#b35d78" : "#21153e");
+        sky.addColorStop(1, dawn ? "#fa9a73" : "#432052");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        if (dawn) {
+          const sunY = 385 - Math.sin(Math.min(1, dawn) * Math.PI / 2) * 90;
+          const glow = ctx.createRadialGradient(W * .52, sunY, 8, W * .52, sunY, 250);
+          glow.addColorStop(0, "#ffe4a8cc"); glow.addColorStop(.3, "#ff9d8b66"); glow.addColorStop(1, "#ff8ba000");
+          ctx.fillStyle = glow; ctx.fillRect(250, 80, 780, 500);
+          ctx.fillStyle = "#ffccaa"; ctx.beginPath(); ctx.arc(W * .52, sunY, 48, 0, Math.PI * 2); ctx.fill();
+        } else {
+          for (const star of stars) {
+            ctx.globalAlpha = .45 + Math.sin(t * 1.8 + star.x) * .2;
+            ctx.fillStyle = "#c8d8ff"; ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        const skylineY = 385;
+        for (const b of buildings) {
+          const x = ((b.x - t * 11) % (W + 70) + W + 70) % (W + 70) - 30;
+          const top = skylineY - b.h;
+          ctx.fillStyle = dawn ? "#211a35" : "#0d1026";
+          ctx.fillRect(x, top, b.w, b.h + 30);
+          if (b.seed > .4) {
+            ctx.fillStyle = dawn ? "#ffb274" : "#26e8e2";
+            for (let wy = top + 14; wy < skylineY - 5; wy += 21) {
+              for (let wx = x + 7; wx < x + b.w - 5; wx += 13) {
+                if (((Math.floor(wx + wy) + Math.floor(b.seed * 100)) % 4) !== 0) {
+                  ctx.globalAlpha = dawn ? .26 : .25 + b.seed * .45;
+                  ctx.fillRect(wx, wy, 4, 8);
+                }
+              }
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
+        const horizon = ctx.createLinearGradient(0, skylineY - 20, 0, 500);
+        horizon.addColorStop(0, dawn ? "#ef806b" : "#a32d9a");
+        horizon.addColorStop(1, "#17132700");
+        ctx.fillStyle = horizon; ctx.fillRect(0, skylineY - 20, W, 140);
+      }
+
+      function drawRoad(t, rooftop) {
+        const vanishingX = W * (.5 + Math.sin(t * .055) * .04);
+        const vanishingY = 390;
+        const road = ctx.createLinearGradient(0, vanishingY, 0, H);
+        road.addColorStop(0, rooftop ? "#463049" : "#191324");
+        road.addColorStop(1, "#080913");
+        ctx.fillStyle = road;
+        ctx.beginPath(); ctx.moveTo(vanishingX - 100, vanishingY); ctx.lineTo(vanishingX + 100, vanishingY);
+        ctx.lineTo(W + 180, H); ctx.lineTo(-180, H); ctx.closePath(); ctx.fill();
+        for (let i = 0; i < 9; i++) {
+          const f = ((i / 9 + (t * .075) % 1) % 1);
+          const y = vanishingY + f * f * (H - vanishingY);
+          const spread = 100 + f * f * 680;
+          line(vanishingX - spread, y, vanishingX + spread, y, i % 2 ? "#a631df28" : "#26e5de20", 2 + f * 5);
+        }
+        for (let i = -4; i <= 4; i++) {
+          line(vanishingX, vanishingY, vanishingX + i * 190, H + 40, i % 2 ? "#a739d255" : "#27dfe055", 1.5, 6);
+        }
+        for (let i = 0; i < 14; i++) {
+          const f = ((i / 14 + (t * .11) % 1) % 1);
+          const y = vanishingY + f * f * (H - vanishingY);
+          const x = vanishingX + Math.sin(i * 42.8 + t * .3) * (35 + f * 480);
+          ctx.globalAlpha = (1 - f) * .22;
+          line(x - 15 - f * 40, y, x + 25 + f * 70, y + 2, i % 2 ? "#bd53ff" : "#51fff0", 2 + f * 8, 12);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawBike(t, fade) {
+        const travel = Math.min(1, t / 42);
+        const scale = .68 + travel * .37;
+        const x = W * (.5 + (t < 42 ? Math.sin(t * .15) * .12 : 0));
+        const y = 538 + (t < 42 ? Math.sin(t * 7) * 2 : 0);
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.globalAlpha = fade;
+        const wheelY = 4, left = -67, right = 67, radius = 30;
+        for (const wx of [left, right]) {
+          ctx.beginPath(); ctx.arc(wx, wheelY, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = "#72f9f1"; ctx.lineWidth = 3; ctx.shadowColor = "#46fff2"; ctx.shadowBlur = 12; ctx.stroke();
+          ctx.beginPath(); ctx.arc(wx, wheelY, 3, 0, Math.PI * 2); ctx.fillStyle = "#d8ffff"; ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        const crankX = -2, crankY = 0;
+        line(left, wheelY, crankX, crankY, "#bd71ff", 3);
+        line(crankX, crankY, right, wheelY, "#bd71ff", 3);
+        line(left, wheelY, right, wheelY, "#bd71ff", 3);
+        line(crankX, crankY, -27, -39, "#bd71ff", 3);
+        line(-27, -39, right, wheelY, "#bd71ff", 3);
+        line(-27, -39, -36, -44, "#e5d8ff", 4);
+        line(32, -40, 45, -43, "#e5d8ff", 3);
+        ctx.fillStyle = "#0b0a15"; ctx.beginPath(); ctx.arc(5, -81, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#c2a8ff"; ctx.lineWidth = 8; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(4, -67); ctx.lineTo(-22, -43); ctx.lineTo(13, -39); ctx.lineTo(5, -67); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(4, -62); ctx.lineTo(31, -42); ctx.lineTo(42, -41); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRooftop(t) {
+        const fade = Math.max(0, Math.min(1, (t - 42) / 5));
+        if (!fade) return 0;
+        ctx.save(); ctx.globalAlpha = fade;
+        const g = ctx.createLinearGradient(0, 420, 0, H);
+        g.addColorStop(0, "#30243b"); g.addColorStop(1, "#100d19");
+        ctx.fillStyle = g; ctx.fillRect(0, 415, W, H - 415);
+        line(0, 420, W, 420, "#ffbb9277", 3, 8);
+        for (let i = 0; i < 13; i++) {
+          const x = 25 + i * 104, h = 70 + (i * 37 % 110);
+          ctx.fillStyle = "#19152a"; ctx.fillRect(x, 420 - h, 65, h);
+          ctx.fillStyle = "#ff9c8b66"; ctx.fillRect(x + 13, 435 - h, 5, 9);
+          ctx.fillRect(x + 39, 435 - h, 5, 9);
+        }
+        ctx.restore();
+        return fade;
+      }
+
+      function draw(t) {
+        const dawn = Math.max(0, Math.min(1, (t - 34) / 15));
+        drawCity(t, dawn);
+        drawRoad(t, t >= 42);
+        for (const drop of rain) {
+          const y = (drop.y + t * drop.speed) % H;
+          const x = (drop.x + t * drop.speed * .12) % W;
+          ctx.globalAlpha = (1 - dawn) * .38;
+          line(x, y, x - 5, y + drop.len, "#8deaf0", .8, 1);
+        }
+        ctx.globalAlpha = 1;
+        drawRooftop(t);
+        drawBike(t, 1);
+        const titleAlpha = Math.max(0, Math.min(1, (t - 47) / 2)) * (1 - Math.max(0, (t - 51) / 1));
+        if (titleAlpha > 0) {
+          ctx.save(); ctx.globalAlpha = titleAlpha;
+          ctx.textAlign = "center"; ctx.shadowColor = "#ffd1b6"; ctx.shadowBlur = 20;
+          ctx.fillStyle = "#fff0df"; ctx.font = "500 40px Georgia, serif";
+          ctx.fillText("NEON RAIN", W / 2, 170);
+          ctx.shadowBlur = 0; ctx.fillStyle = "#ffe2d6aa"; ctx.font = "12px ui-monospace, monospace";
+          ctx.fillText("THE CITY EXHALES", W / 2, 198);
+          ctx.restore();
+        }
+        const vignette = ctx.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 760);
+        vignette.addColorStop(.55, "#08061000"); vignette.addColorStop(1, "#05040dcc");
+        ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+      }
+
+      let audioContext, master, previewTimer, renderTimer, playing = false;
+      function startSound() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw new Error("Web Audio is not available in this browser.");
+        if (!audioContext) {
+          audioContext = new AudioCtx();
+          master = audioContext.createGain();
+          master.gain.value = .2;
+          const delay = audioContext.createDelay(.6);
+          const feedback = audioContext.createGain();
+          const wet = audioContext.createGain();
+          delay.delayTime.value = .28; feedback.gain.value = .2; wet.gain.value = .2;
+          master.connect(audioContext.destination);
+          master.connect(delay); delay.connect(feedback); feedback.connect(delay); delay.connect(wet); wet.connect(audioContext.destination);
+        }
+        return audioContext.resume();
+      }
+      const notes = [110, 130.81, 164.81, 196, 164.81, 130.81, 98, 130.81];
+      function scheduleMusic(t) {
+        if (!playing || !audioContext) return;
+        const now = audioContext.currentTime;
+        const step = Math.floor(t * 1.6);
+        const beatTime = now + .025;
+        if (step !== scheduleMusic.lastStep) {
+          scheduleMusic.lastStep = step;
+          const freq = notes[step % notes.length];
+          const bass = audioContext.createOscillator(), bassGain = audioContext.createGain();
+          bass.type = "triangle"; bass.frequency.setValueAtTime(freq / 2, beatTime);
+          bassGain.gain.setValueAtTime(.0001, beatTime); bassGain.gain.exponentialRampToValueAtTime(.32, beatTime + .025);
+          bassGain.gain.exponentialRampToValueAtTime(.0001, beatTime + .38);
+          bass.connect(bassGain); bassGain.connect(master); bass.start(beatTime); bass.stop(beatTime + .4);
+          if (step % 4 === 0) {
+            const chord = [freq, freq * 1.25, freq * 1.5];
+            chord.forEach((f, index) => {
+              const osc = audioContext.createOscillator(), gain = audioContext.createGain();
+              osc.type = "sawtooth"; osc.frequency.value = f * 2;
+              gain.gain.setValueAtTime(.0001, beatTime);
+              gain.gain.exponentialRampToValueAtTime(.035, beatTime + .12);
+              gain.gain.exponentialRampToValueAtTime(.0001, beatTime + 1.15);
+              osc.connect(gain); gain.connect(master); osc.start(beatTime + index * .018); osc.stop(beatTime + 1.2);
+            });
+          }
+          if (step % 2 === 0) {
+            const buffer = audioContext.createBuffer(1, audioContext.sampleRate * .12, audioContext.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+            const noise = audioContext.createBufferSource(), filter = audioContext.createBiquadFilter(), gain = audioContext.createGain();
+            noise.buffer = buffer; filter.type = "lowpass"; filter.frequency.value = 1400;
+            gain.gain.setValueAtTime(.08, beatTime); gain.gain.exponentialRampToValueAtTime(.0001, beatTime + .11);
+            noise.connect(filter); filter.connect(gain); gain.connect(master); noise.start(beatTime);
+          }
+        }
+      }
+      scheduleMusic.lastStep = -1;
+
+      function formatTime(seconds) {
+        const s = seconds >= DURATION ? DISPLAY_DURATION : Math.floor(seconds);
+        return `00:${String(s).padStart(2, "0")} / 00:${DISPLAY_DURATION}`;
+      }
+      function update(t) {
+        const bounded = Math.min(t, DURATION);
+        draw(bounded * SPEED);
+        progress.style.width = `${bounded / DURATION * 100}%`;
+        timeLabel.textContent = formatTime(bounded);
+      }
+      function animatePreview(startedAt) {
+        const tick = () => {
+          const t = (performance.now() - startedAt) / 1000;
+          update(t);
+          scheduleMusic(t * SPEED);
+          if (t < DURATION && playing) previewTimer = requestAnimationFrame(tick);
+          else stopPlayback();
+        };
+        previewTimer = requestAnimationFrame(tick);
+      }
+      function stopPlayback() {
+        playing = false;
+        if (previewTimer) cancelAnimationFrame(previewTimer);
+        if (renderTimer) clearInterval(renderTimer);
+        renderButton.disabled = false; previewButton.disabled = false;
+        previewButton.textContent = "Preview";
+      }
+
+      previewButton.addEventListener("click", async () => {
+        if (playing) { stopPlayback(); update(0); return; }
+        try {
+          await startSound();
+          playing = true; scheduleMusic.lastStep = -1;
+          previewButton.textContent = "Stop preview";
+          animatePreview(performance.now());
+        } catch (error) {
+          alert(error.message);
+        }
+      });
+
+      renderButton.addEventListener("click", async () => {
+        if (!canvas.captureStream || !window.MediaRecorder) {
+          alert("Video export is not supported in this browser. Try a current version of Chrome or Edge.");
+          return;
+        }
+        try {
+          await startSound();
+          playing = true; scheduleMusic.lastStep = -1;
+          renderButton.disabled = true; previewButton.disabled = true;
+          const videoStream = canvas.captureStream(30);
+          const audioDestination = audioContext.createMediaStreamDestination();
+          master.connect(audioDestination);
+          const stream = new MediaStream([...videoStream.getVideoTracks(), ...audioDestination.stream.getAudioTracks()]);
+          const types = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+          const mimeType = types.find(type => MediaRecorder.isTypeSupported(type));
+          const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+          const chunks = [];
+          recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+          recorder.onerror = event => {
+            stopPlayback();
+            alert(`Recording failed: ${event.error ? event.error.message : "unknown error"}`);
+          };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url; link.download = "neon-rain.webm"; link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            stream.getTracks().forEach(track => track.stop());
+            stopPlayback();
+            previewButton.textContent = "Preview";
+          };
+          const startedAt = performance.now();
+          recorder.start(1000);
+          const tick = () => {
+            const t = (performance.now() - startedAt) / 1000;
+            update(t); scheduleMusic(t * SPEED);
+            if (t >= DURATION) {
+              clearInterval(renderTimer);
+              update(DURATION);
+              recorder.stop();
+            }
+          };
+          update(0);
+          renderTimer = setInterval(tick, 1000 / 30);
+        } catch (error) {
+          stopPlayback();
+          alert(`Could not start video export: ${error.message}`);
+        }
+      });
+
+      update(0);
+    })();
+  </script>
+</body>
+</html>
