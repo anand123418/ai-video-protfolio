@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Neon Rain",
+    "description": "A 42-second, 1.25×-speed generative music video with a neon city, a lone rider, and a synthesized soundtrack.",
+    "category": "Music Video",
+    "tools": ["HTML Canvas", "JavaScript", "Web Audio"],
+    "thumbnail": "thumbnails/neon-rain.svg",
+    "thumbnailAlt": "Neon purple and cyan city artwork for Neon Rain",
+    "videoUrl": "videos/neon-rain-generative-music-video.html",
+    "year": "2026"
+  },
+  {
+    "title": "The Last Signal",
+    "description": "A 60-second animated sci-fi concept trailer about a lone radio operator following a mysterious signal.",
+    "category": "Concept Trailer",
+    "tools": ["HTML Canvas", "JavaScript", "Generative Audio"],
+    "thumbnail": "thumbnails/the-last-signal.svg",
+    "thumbnailAlt": "Dark sci-fi moon and radio tower artwork for The Last Signal",
+    "videoUrl": "videos/the-last-signal-concept-trailer.html",
+    "year": "2026"
+  },
+  {
+    "title": "Zest 45s Ad",
+    "description": "A bold 45-second advertising edit designed for quick attention and lasting brand impact.",
+    "category": "Ads",
+    "tools": ["Premiere Pro", "After Effects", "AI Workflow"],
+    "thumbnail": "thumbnails/zest-45s-ad.svg",
+    "thumbnailAlt": "Violet and gold advertising artwork for Zest 45s Ad",
+    "videoUrl": "videos/zest_45s_ad.mp4",
+    "year": "2026"
+  }
+]

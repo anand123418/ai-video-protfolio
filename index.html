@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09090c" />
+    <meta
+      name="description"
+      content="Anand is an AI video editor creating cinematic social films, campaigns, and visual stories."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Anand — AI Video Editor" />
+    <meta
+      property="og:description"
+      content="Cinematic ideas, edited with intelligence. Explore the work of Anand."
+    />
+    <meta
+      property="og:image"
+      content="thumbnails/neon-rain.svg"
+    />
+    <title>Anand — AI Video Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="#home" aria-label="Anand, home">AN<span>.</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="sr-only">Toggle navigation</span>
+        <span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#process">Process</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <video class="hero-video" autoplay muted loop playsinline poster="thumbnails/neon-rain.svg" aria-hidden="true">
+          <source src="videos/hero-reel.mp4" type="video/mp4" />
+        </video>
+        <div class="hero-shade"></div>
+        <div class="hero-content">
+          <p class="eyebrow"><span class="status-dot"></span> Independent creative · Available for projects</p>
+          <h1 id="hero-title">Anand<br /><span>AI Video Editor</span></h1>
+          <p class="hero-tagline">[TAGLINE — e.g. Turning wild ideas into films that make you feel something.]</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">Watch my work <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="hero-foot">
+          <span>Independent by design. Limitless by nature.</span>
+          <a href="#work">Scroll to explore <span aria-hidden="true">↓</span></a>
+        </div>
+        <span class="hero-index" aria-hidden="true">01 / 06</span>
+      </section>
+
+      <section class="section work-section" id="work" aria-labelledby="work-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow">Selected projects · 2023—26</p>
+            <h2 id="work-title">Made to <span>move you.</span></h2>
+          </div>
+          <p class="section-note">A few frames from a world in progress.<br />Concept to final cut, all in motion.</p>
+        </div>
+        <div class="filter-row reveal" role="group" aria-label="Filter projects by category" id="category-filters">
+          <button class="filter-button is-active" type="button" data-category="All" aria-pressed="true">All work</button>
+        </div>
+        <div class="work-grid" id="work-grid" aria-live="polite">
+          <p class="loading-message">Loading selected work…</p>
+        </div>
+      </section>
+
+      <section class="comparison-section" aria-labelledby="comparison-title">
+        <div class="section comparison-inner">
+          <div class="section-heading reveal">
+            <div>
+              <p class="eyebrow">The difference is in the details</p>
+              <h2 id="comparison-title">From raw to <span>remarkable.</span></h2>
+            </div>
+            <p class="section-note">Same moment. A whole new feeling.<br />Drag to see the transformation.</p>
+          </div>
+          <div class="compare reveal" id="compare">
+            <img class="compare-image compare-after" src="thumbnails/neon-rain.svg" alt="Finished cinematic result" />
+            <div class="compare-before-wrap">
+              <img class="compare-image compare-before" src="thumbnails/the-last-signal.svg" alt="Raw frame before the creative grade" />
+            </div>
+            <span class="compare-label label-before">Before</span>
+            <span class="compare-label label-after">After</span>
+            <div class="compare-divider" aria-hidden="true"><span>↔</span></div>
+            <input class="compare-range" id="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare raw footage and AI-edited result" />
+          </div>
+          <p class="compare-caption">[Replace these sample images with a matching raw / finished frame pair.]</p>
+        </div>
+      </section>
+
+     
+
+      <section class="process-section" id="process" aria-labelledby="process-title">
+        <div class="section process-inner">
+          <div class="section-heading reveal">
+            <div>
+              <p class="eyebrow">Good work, without the guesswork</p>
+              <h2 id="process-title">A little structure.<br /><span>A lot of possibility.</span></h2>
+            </div>
+            <p class="section-note">Clear milestones, open collaboration,<br />and no surprises at delivery.</p>
+          </div>
+          <div class="process-grid">
+            <article class="process-step reveal">
+              <span class="step-number">01</span><span class="step-arrow" aria-hidden="true">↗</span>
+              <h3>Brief</h3><p>We get to the heart of your story, audience, and the feeling you want to leave behind.</p>
+            </article>
+            <article class="process-step reveal">
+              <span class="step-number">02</span><span class="step-arrow" aria-hidden="true">↗</span>
+              <h3>AI generation</h3><p>We explore visual directions, create the right assets, and find the moments worth keeping.</p>
+            </article>
+            <article class="process-step reveal">
+              <span class="step-number">03</span><span class="step-arrow" aria-hidden="true">↗</span>
+              <h3>Edit &amp; polish</h3><p>Human-led editing brings it together with rhythm, sound, color, and a point of view.</p>
+            </article>
+            <article class="process-step reveal">
+              <span class="step-number">04</span><span class="step-arrow" aria-hidden="true">↗</span>
+              <h3>Delivery</h3><p>Final files, cut for the right screens and ready to make their entrance.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section about-section" id="about" aria-labelledby="about-title">
+        <div class="about-photo-wrap reveal">
+          <img src="thumbnails/anand-placeholder.svg" alt="Portrait placeholder for Anand, AI video editor" loading="lazy" />
+          <span class="photo-caption">Jaipur · Working everywhere</span>
+        </div>
+        <div class="about-copy reveal">
+          <p class="eyebrow">A person behind the pixels</p>
+          <h2 id="about-title">Curiosity first.<br /><span>Always.</span></h2>
+          <p class="about-lead">Hey, I’m Anand — an AI video editor and visual storyteller.</p>
+          <p class="about-text">I bring the curiosity of a creative technologist and the instincts of an editor to every project. I love turning ambitious ideas into thoughtful, cinematic work — and making the process feel as good as the final frame.</p>
+          <div class="about-meta"><span>Based in <strong>Jaipur</strong></span><span>Open to <strong>Freelance &amp; full-time</strong></span></div>
+          <a class="button button-outline resume-button" href="Anand-Prajapat-Resume.pdf" download="Anand-Prajapat-Resume.pdf">Download resume <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark" href="#home" aria-label="Back to top">AN<span>.</span></a>
+      <p>© <span id="year"></span> Anand. Made with intention.</p>
+      <a href="#home">Back to top ↑</a>
+    </footer>
+
+    <dialog class="video-dialog" id="video-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-top">
+        <div><p class="eyebrow" id="dialog-category"></p><h2 id="dialog-title"></h2></div>
+        <button class="dialog-close" type="button" aria-label="Close video">×</button>
+      </div>
+      <div class="dialog-player" id="dialog-player"></div>
+      <p class="dialog-description" id="dialog-description"></p>
+    </dialog>
+  </body>
+</html>
